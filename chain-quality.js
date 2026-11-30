@@ -585,12 +585,23 @@
         const action = document.createElement('strong');
         action.textContent = sourceAction === 'add' ? '新增新闻资讯' : '删除新闻资讯';
         const fields = document.createElement('dl');
+        const href = window.zhiyanChainQualityMetadata.sourceUrl(source.url);
         for (const [label, value] of [['标题', source.title], ['发布机构', source.publisher], ['时间', source.publishedAt]]) {
           const field = document.createElement('div');
           const name = document.createElement('dt');
           const item = document.createElement('dd');
           name.textContent = label;
-          item.textContent = value || '—';
+          if (label === '标题' && value && href) {
+            const link = document.createElement('a');
+            link.className = 'cq-source-title';
+            link.href = href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = value;
+            item.append(link);
+          } else {
+            item.textContent = value || '—';
+          }
           field.append(name, item);
           fields.append(field);
         }

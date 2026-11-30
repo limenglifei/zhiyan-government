@@ -87,7 +87,6 @@
     try {
       const parsed = new URL(value);
       if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.username || parsed.password) return '';
-      parsed.hash = '';
       return parsed.href;
     } catch (_) {
       return '';
@@ -98,19 +97,20 @@
     return (Array.isArray(records) ? records : [])
       .filter((record) => record && typeof record === 'object' && !Array.isArray(record))
       .map((record) => {
+        const url = sourceUrl(record.url || record.link);
         const article = {
           title: text(record.title || record.name),
           publisher: text(record.publisher || record.organization || record.author),
-          publishedAt: text(record.publishedAt || record.publishDate || record.date)
+          publishedAt: text(record.publishedAt || record.publishDate || record.date),
+          url
         };
-        const url = sourceUrl(record.url || record.link);
         const reference = text(record.documentNumber || record.fileName);
-        const key = url || (present(article.publisher) && present(reference) ? normalize(article.publisher + '：' + reference) : '');
+        const key = url.split('#', 1)[0] || (present(article.publisher) && present(reference) ? normalize(article.publisher + '：' + reference) : '');
         const unsuitable = record.authoritative === false ||
           (/转载|二手/.test(text(record.type)) && (!url || !present(article.publisher)));
         const complete = present(article.title) && present(article.publisher) && present(article.publishedAt) &&
           Boolean(url || present(reference)) && record.verified !== false;
-        return { article, url, key, complete, unsuitable, verified: record.verified === true };
+        return { article, key, complete, unsuitable, verified: record.verified === true };
       });
   }
 
@@ -151,7 +151,7 @@
 
     const changes = removals.map(({ article }) => ({ sourceAction: 'delete', source: article }));
     const additions = normalizeSources(sourceCandidates).filter((record) => {
-      if (record.unsuitable || !record.complete || !record.verified || !record.url ||
+      if (record.unsuitable || !record.complete || !record.verified || !record.article.url ||
         !knownPublicationDate(record.article.publishedAt) || existingKeys.has(record.key)) return false;
       existingKeys.add(record.key);
       return true;
@@ -216,5 +216,5 @@
     ].filter(Boolean);
   }
 
-  window.zhiyanChainQualityMetadata = Object.freeze({ review, summarize });
+  window.zhiyanChainQualityMetadata = Object.freeze({ review, summarize, sourceUrl });
 })();

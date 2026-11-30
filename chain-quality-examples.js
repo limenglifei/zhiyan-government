@@ -141,11 +141,17 @@
     },
     {
       kind: 'source', title: '更新构建信源明细',
-      detail: '建议删除缺少原始出处的转载，新增可追溯的原始报道。',
-      basis: '演示信源台账',
+      detail: '正式标准已发布，建议以发布版替换构建清单中的对应立项记录。',
+      basis: '全国标准信息公共服务平台',
       changes: [
-        { sourceAction: 'add', source: { title: '工业传感器产线启动高温漂移标定验证', publisher: '制造业资讯网（演示）', publishedAt: '2026-11-20 09:30' } },
-        { sourceAction: 'delete', source: { title: '工业传感器工序分类转载摘录', publisher: '产业观察网（演示）', publishedAt: '2026-11-18 15:20' } }
+        { sourceAction: 'add', source: {
+          title: '温度变送器试验的特定程序（GB/T 42567.3-2023）', publisher: '全国标准信息公共服务平台', publishedAt: '2023-05-23',
+          url: 'https://std.samr.gov.cn/gb/search/gbDetailed?id=FC816D04FFCB62EBE05397BE0A0AD5FA'
+        } },
+        { sourceAction: 'delete', source: {
+          title: '温度变送器试验标准制定计划（20204107-T-604）', publisher: '全国标准信息公共服务平台', publishedAt: '2020-11-19',
+          url: 'https://std.samr.gov.cn/gb/search/gbDetailed?id=E116673ED87BA3B7E05397BE0A0AC6BF'
+        } }
       ]
     }
   ]);
