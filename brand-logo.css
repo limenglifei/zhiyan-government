@@ -3,7 +3,7 @@
   gap: 0;
 }
 .brand-industrial .brand-identity {
-  width: 190px;
+  width: 166px;
   max-width: 100%;
   min-width: 0;
 }
@@ -46,18 +46,17 @@
 @media (max-width: 800px) {
   .brand.brand-industrial .brand-identity {
     display: block;
-    width: 44px;
+    width: 40px;
+    margin-inline: auto;
   }
   .brand-industrial .brand-logo {
-    width: 44px;
-    height: 25px;
-    aspect-ratio: auto;
+    aspect-ratio: 44 / 25;
   }
   .brand-industrial .brand-logo img {
-    width: 153.1px;
-    height: 51.0333px;
-    left: -9.6567px;
-    top: -13.3923px;
+    width: 347.9545%;
+    height: 204.1332%;
+    left: -21.9470%;
+    top: -53.5692%;
   }
   .brand-industrial .brand-logo::after,
   .brand-industrial #brandSubtitle {
