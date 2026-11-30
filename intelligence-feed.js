@@ -836,9 +836,10 @@
   function prepareAnalysis(event) {
     const basis = window.zhiyanIntelligenceAnalysis?.[event.id];
     if (!basis) return;
+    const analysisType = basis.analysis_type === 'informational' ? 'informational' : 'impact';
     const subjects = ['company', 'product', 'technology', 'person', 'city']
       .flatMap(key => event.tags[key] || []).slice(0, 4);
-    const direction = {
+    const direction = analysisType === 'informational' ? '按已披露信息记录进展，留意后续更新' : {
       反面: '优先核查直接暴露与影响扩散的条件',
       正面: '优先核查机会兑现的门槛与受益条件',
       中立: '优先确认变化范围与触发下一阶段判断的信号'
@@ -846,7 +847,13 @@
     const scope = '按' + event.level + '层级分析' + (subjects.length ? '，关注' + subjects.join('、') : '') + '。' + direction + '。';
     const history = (window.zhiyanIntelligenceHistory?.[event.id] || [])
       .map(item => ({ ...item, url: webLink(item.url) })).filter(item => item.url);
-    return { ...basis, scope, history };
+    const observations = Array.isArray(basis.watch_points) ? basis.watch_points : [];
+    const watchPoints = [...new Set(observations.filter(point => typeof point === 'string')
+      .map(point => point.trim()).filter(Boolean))].slice(0, 3);
+    if (analysisType === 'informational' && !watchPoints.length) {
+      watchPoints.push(`留意${publisher(event)}是否发布后续公告或补充材料，有新增事实时复核影响。`);
+    }
+    return { ...basis, analysis_type: analysisType, scope, watch_points: watchPoints, history };
   }
 
   function eventAnalysis(event) {
@@ -864,7 +871,7 @@
 
   function analysisHeader(id, { analysis, running, available, expanded }) {
     const description = running ? '正在生成分析…' : analysis ? '基于当前事件信息的规则研判' :
-      available ? '按需研判传导路径、影响与应对措施。' : '目前暂无这条情报的分析依据。';
+      available ? '按需研判影响、应对措施和后续关注点。' : '目前暂无这条情报的分析依据。';
     const controls = running ?
       `<button type="button" class="if-button if-analysis-stop" data-if-action="cancel-analysis" data-if-id="${esc(id)}">停止生成</button>` :
       analysis ? `<button type="button" class="if-button if-analysis-toggle" data-if-action="analysis" data-if-id="${esc(id)}"
@@ -880,24 +887,30 @@
   function analysisSections(analysis) {
     return [
       `<div class="if-analysis-summary"><p>${esc(analysis.scope)}</p>${analysis.summary ? `<p>${esc(analysis.summary)}</p>` : ''}</div>`,
-      `<section class="if-analysis-block">
+      analysis.transmission.length ? `<section class="if-analysis-block">
         <h4>产业链传导路径</h4>
         <ol class="if-transmission">
           ${analysis.transmission.map(({ segment, impact }) => `
             <li><strong>${esc(segment)}</strong><p>${esc(impact)}</p></li>`).join('')}
         </ol>
-      </section>`,
+      </section>` : '',
       `<div class="if-analysis-impacts">
         ${impactCard('行业影响', analysis.industry)}
         ${impactCard('企业影响', analysis.enterprise)}
       </div>`,
       `<section class="if-analysis-block">
         <h4>企业应对措施</h4>
-        <ul class="if-analysis-actions">
+        ${analysis.actions.length ? `<ul class="if-analysis-actions">
           ${analysis.actions.map(({ priority, title, detail }) => `
             <li><span class="if-analysis-priority" data-priority="${esc(priority)}">${esc(priority)}</span><div><strong>${esc(title)}</strong><p>${esc(detail)}</p></div></li>`).join('')}
-        </ul>
+        </ul>` : '<p>暂无需要立即采取的企业措施。</p>'}
       </section>`,
+      analysis.watch_points.length ? `<section class="if-analysis-block if-analysis-watch-points" aria-labelledby="ifWatchPointsTitle">
+        <h4 id="ifWatchPointsTitle">后续关注点</h4>
+        <ul class="if-watch-points">
+          ${analysis.watch_points.map(point => `<li><p>${esc(point)}</p></li>`).join('')}
+        </ul>
+      </section>` : '',
       `<section class="if-analysis-evidence">
         <h4>历史相似事件参考</h4>
         ${analysis.history.length ? `<ul class="if-history-cases">${analysis.history.map(item => `
@@ -907,13 +920,13 @@
             <p>${esc(item.similarity)}</p>
           </li>`).join('')}</ul>` : '<p>暂无可引用的历史相似事件。</p>'}
       </section>`
-    ];
+    ].filter(Boolean);
   }
 
   function impactCard(title, { impact, watch }) {
     return `<article class="if-analysis-impact">
       <h4>${title}</h4><p>${esc(impact)}</p>
-      <p class="if-analysis-watch"><b>观察项</b> ${esc(watch)}</p>
+      ${watch ? `<p class="if-analysis-watch"><b>观察项</b> ${esc(watch)}</p>` : ''}
     </article>`;
   }
 
