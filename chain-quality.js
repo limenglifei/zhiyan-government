@@ -362,7 +362,7 @@
     const selectedDimensions = { report: '', examples: '' };
     let restoreFocus;
 
-    actions.insertAdjacentHTML('afterbegin', '<button type="button" id="chainQualityButton" aria-haspopup="dialog">AI 质检</button>');
+    actions.insertAdjacentHTML('beforeend', '<button type="button" id="chainQualityButton" aria-haspopup="dialog" aria-controls="chainQualityDialog">AI 质检</button>');
     const launch = byId('chainQualityButton');
     document.body.insertAdjacentHTML('beforeend', `
       <dialog class="cq-dialog" id="chainQualityDialog" aria-labelledby="chainQualityTitle">
